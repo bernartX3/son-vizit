@@ -6,6 +6,15 @@ A co-op horror game for 1 to 4 players that runs in the browser. You are on nigh
 
 The game itself is available in 15 languages. Code comments and internal docs are in Turkish.
 
+![Main menu with the hospital at night](docs/ekran/menu.jpg)
+
+<table>
+<tr><td width="50%"><img src="docs/ekran/hastane.jpg" alt="The hospital entrance, a figure in an upper window"></td><td width="50%"><img src="docs/ekran/yol.jpg" alt="Driving through the forest at night"></td></tr>
+<tr><td><img src="docs/ekran/vizit.jpg" alt="The Head Doctor pushing his cart at the end of a corridor"></td><td><img src="docs/ekran/bashekim.jpg" alt="The Head Doctor approaching with a saw"></td></tr>
+</table>
+
+![The lecture theatre with an operating table and a skeleton](docs/ekran/anfi.jpg)
+
 ## Play
 
 Ready-made program for Windows 10 and 11: [SonVizit.exe](https://github.com/bernartX3/son-vizit/releases/latest). Download it and double-click. Everyone in a room needs the same version. The program is not signed; if Windows warns you, choose **More info**, **Run anyway**.
