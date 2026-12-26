@@ -1,0 +1,24 @@
+node_modules/
+dist/
+*.log
+
+# Yayın ayarları ve kişisel numaralar: örnekleri .env.example ve tools/exe/discord.example.txt
+.env
+.env.*
+!.env.example
+tools/exe/discord.txt
+
+# Üretilen ve indirilen dosyalar
+paylas/
+*.zip
+*.exe
+tools/**/bakis/
+tools/ses/cikti/
+tools/ses/kaynak/
+tools/exe/cikti/
+tools/exe/indirilen/
+tools/exe/program/target/
+__pycache__/
+
+# Geliştirme sırasındaki iç yazışmalar
+docs/codex/

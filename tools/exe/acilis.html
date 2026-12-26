@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Kurulum penceresinin zemini. 560x320, iki kat çözünürlükte çekilip acilis.png olur; çubuğu Baslat.cs çizer. -->
+<html lang="tr">
+<style>
+  @font-face { font-family: "League Gothic"; src: url("../../node_modules/@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2"); unicode-range: U+0-FF; }
+  @font-face { font-family: "League Gothic"; src: url("../../node_modules/@fontsource/league-gothic/files/league-gothic-latin-ext-400-normal.woff2"); unicode-range: U+100-24F; }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2"); unicode-range: U+0-FF; }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-500-normal.woff2"); unicode-range: U+100-24F; }
+  body { margin: 0; width: 560px; height: 320px; overflow: hidden; color: #dfe2d8; }
+  main {
+    position: relative; box-sizing: border-box; width: 560px; height: 320px; padding: 44px 46px;
+    background:
+      radial-gradient(circle at 17px 17px, #2a1a12 0 4px, #7a4a2a 4.5px 7px, #0000 8px),
+      radial-gradient(circle at 543px 17px, #2a1a12 0 4px, #7a4a2a 4.5px 9px, #0000 10px),
+      radial-gradient(circle at 17px 303px, #2a1a12 0 4px, #7a4a2a 4.5px 10px, #0000 11px),
+      radial-gradient(circle at 543px 303px, #2a1a12 0 4px, #7a4a2a 4.5px 7px, #0000 8px),
+      radial-gradient(34px 15px at 100% 38%, #2a1a12 55%, #7a4a2a 60% 82%, #0000 86%),
+      radial-gradient(46px 10px at 64% 100%, #2a1a12 50%, #7a4a2a 56% 80%, #0000 85%),
+      radial-gradient(420px 260px at 62% 22%, #0000, #03060c99),
+      linear-gradient(168deg, #1d4384, #17376e 45%, #0f2650);
+  }
+  main::before { content: ""; position: absolute; inset: 9px; border: 3px solid #dfe2d8; border-radius: 6px; opacity: .9; }
+  p { margin: 0; font: 500 21px/1.2 "Barlow Condensed"; }
+  h1 { margin: 6px 0 0; font: 400 128px/.9 "League Gothic"; }
+</style>
+<main><p>Karaçam Asabiye Hastanesi</p><h1>Son Vizit</h1></main>
+</html>

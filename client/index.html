@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Son Vizit: tarayıcıda oynanan, 1-4 kişilik korku oyunu." />
+    <meta name="theme-color" content="#04070a" />
+    <title>Son Vizit</title>
+    <link rel="icon" href="/simge.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="intro" hidden>
+      <i id="curtain"></i>
+      <div id="story" aria-live="polite">
+        <div id="story-0"></div>
+        <div id="story-1"></div>
+        <article id="story-note">
+          <h2>Karaçam Asabiye Hastanesi</h2>
+          <p>Gece viziti, saat 03.00.</p>
+          <p>Eksiksiz gelinecek.</p>
+          <footer>Başhekim</footer>
+        </article>
+      </div>
+      <i class="lid"></i>
+      <i class="lid"></i>
+      <div id="ending">
+        <p id="ending-0"></p>
+        <p id="ending-1"></p>
+      </div>
+      <div id="morning">
+        <img alt="" />
+        <h2>İyi oyunlar</h2>
+        <p id="morning-text"></p>
+      </div>
+      <p id="skip"><kbd>Enter</kbd><span id="skip-text"></span></p>
+    </div>
+
+    <div id="hud" hidden>
+      <i id="crosshair"></i>
+      <svg id="hold" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" /><circle id="hold-fill" cx="20" cy="20" r="16" pathLength="100" /></svg>
+      <p id="prompt"><kbd data-key="etkiles">E</kbd><span id="prompt-text"></span></p>
+      <p id="message" role="status"></p>
+      <p id="radio"></p>
+      <ul id="tasks"></ul>
+      <ul id="crew"></ul>
+      <div id="downed" hidden><strong>Yerdesin</strong><p id="downed-text"></p></div>
+      <p id="watching" hidden></p>
+      <div id="stamina"><i id="stamina-fill"></i></div>
+      <div id="belt">
+        <p id="pills"><kbd data-key="ilac">Q</kbd><span id="pills-text"></span></p>
+        <p id="mic" hidden><kbd id="mic-key" data-key="konus">V</kbd><svg class="mic" viewBox="0 0 16 22" aria-label="Mikrofon"><rect x="4.5" y="1" width="7" height="12" rx="3.5" /><path d="M1.5 10a6.5 6.5 0 0 0 13 0M8 16.5V21" /></svg><span id="strain" role="img" aria-label="Sesinin yüksekliği"><span><i id="strain-fill"></i><b></b></span><small>Az ses</small><small>Çok ses</small></span></p>
+        <div id="battery" aria-label="Fener pili">
+          <span id="spares"></span>
+          <div id="battery-cells"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <i id="blink"></i>
+    </div>
+    <p id="fps" hidden></p>
+    <pre id="debug" hidden></pre>
+
+    <main id="menu" class="at-home">
+      <div id="rail">
+        <header class="plate lit">
+          <h1 id="title">Son Vizit</h1>
+          <p>Karaçam Asabiye Hastanesi</p>
+        </header>
+        <nav data-rail="home">
+          <button id="open-play" class="sign lit" data-open="play" type="button" disabled>Hastane açılıyor</button>
+          <button id="open-settings" class="sign lit" data-open="settings" type="button">Ayarlar</button>
+          <button id="open-keys" class="sign lit" data-open="keys" type="button">Nasıl oynanır</button>
+          <button id="open-exit" class="sign lit" data-open="exit" type="button">Çıkış</button>
+        </nav>
+        <nav data-rail="lobby" hidden>
+          <button id="ready" class="sign lit" type="button">Hazırım</button>
+          <button id="mic-toggle" class="sign lit" type="button">Mikrofonu aç</button>
+          <button id="lobby-settings" class="sign lit" data-open="settings" type="button">Ayarlar</button>
+          <button id="leave-lobby" class="sign lit" type="button">Odadan çık</button>
+        </nav>
+        <nav data-rail="pause" hidden>
+          <button id="resume" class="sign lit" type="button">Nöbete dön</button>
+          <button id="pause-settings" class="sign lit" data-open="settings" type="button">Ayarlar</button>
+          <button id="pause-keys" class="sign lit" data-open="keys" type="button">Nasıl oynanır</button>
+          <button id="quit" class="sign lit" type="button">Maçtan ayrıl</button>
+        </nav>
+        <nav data-rail="result" hidden>
+          <button id="result-done" class="sign lit" type="button">Tamam</button>
+        </nav>
+        <label id="language-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 2.7 4.3 6 4.3 9.5S15 18.8 12 21.5C9 18.8 7.7 15.5 7.7 12S9 5.2 12 2.5" /></svg>
+          <select class="language" aria-label="Dil"></select>
+        </label>
+        <p id="notice" role="alert"></p>
+        <footer id="status">Sunucuya bağlanılıyor</footer>
+      </div>
+
+      <section id="panel" class="plate lit" aria-labelledby="panel-title" hidden>
+        <header>
+          <h2 id="panel-title"></h2>
+          <button id="panel-close" type="button">Kapat</button>
+        </header>
+
+        <div data-panel="play" data-title="Oyna" hidden>
+          <label for="name">Adın</label>
+          <input id="name" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Nöbetçi" />
+          <section>
+            <button id="create" class="primary" type="button">Oda kur</button>
+            <p>Dört kişiye kadar. Arkadaşların senin davetinle katılır.</p>
+          </section>
+          <section>
+            <form id="join-form">
+              <input id="code" type="text" maxlength="200" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="TGVU" aria-label="Oda kodu" />
+              <button id="join" type="submit">Katıl</button>
+            </form>
+            <p id="join-hint">Arkadaşının verdiği dört harfli kodu yaz.</p>
+          </section>
+          <section>
+            <button id="solo" type="button">Tek başına oyna</button>
+            <p>Seni kaldıracak kimse yok, ama darbeden sonra toparlanmak için daha çok vaktin olur.</p>
+          </section>
+        </div>
+
+        <div data-panel="lobby" data-title="Oda" hidden>
+          <p class="hint" id="lobby-hint">Arkadaşların bu kodla katılır</p>
+          <button id="copy" type="button" title="Kodu kopyala"><span id="lobby-code"></span></button>
+          <button id="copy-link" type="button">Bağlantıyı kopyala</button>
+          <ol id="roster"></ol>
+        </div>
+
+        <div data-panel="result" data-title="Nöbet defteri" hidden>
+          <p id="result-text"></p>
+          <ol id="result-list"></ol>
+        </div>
+
+        <div data-panel="settings" data-title="Ayarlar" id="settings" hidden>
+          <div id="tabs" role="tablist" aria-label="Ayar bölümleri">
+            <button type="button" role="tab" id="tab-ses" aria-controls="bolum-ses">Ses</button>
+            <button type="button" role="tab" id="tab-mikrofon" aria-controls="bolum-mikrofon">Mikrofon</button>
+            <button type="button" role="tab" id="tab-goruntu" aria-controls="bolum-goruntu">Görüntü</button>
+            <button type="button" role="tab" id="tab-oyun" aria-controls="bolum-oyun">Oyun</button>
+            <button type="button" role="tab" id="tab-tuslar" aria-controls="bolum-tuslar">Tuşlar</button>
+          </div>
+          <div role="tabpanel" id="bolum-ses" aria-labelledby="tab-ses">
+            <div id="output-row">
+              <label for="output">Kulaklık ya da hoparlör</label>
+              <select id="output"></select>
+              <div class="pair">
+                <button id="show-devices" type="button">Kulaklıkları listele</button>
+                <button id="test-sound" type="button">Sesi dene</button>
+              </div>
+              <p class="hint" id="devices-hint">Adları görmek için Kulaklıkları listele düğmesine bas.</p>
+            </div>
+            <label for="volume">Oyunun sesi <output id="volume-value"></output></label>
+            <input id="volume" type="range" min="0" max="1" step="0.05" />
+            <label for="ambience">Ortam sesi <output id="ambience-value"></output></label>
+            <input id="ambience" type="range" min="0" max="1.5" step="0.05" />
+            <label for="scares">Ani korkutma sesleri <output id="scares-value"></output></label>
+            <input id="scares" type="range" min="0" max="1.5" step="0.05" />
+            <label for="voice-volume">Arkadaşların sesi <output id="voice-volume-value"></output></label>
+            <input id="voice-volume" type="range" min="0" max="2" step="0.05" />
+            <div id="friends"></div>
+            <label class="check"><input id="voice-near" type="checkbox" /> Maçta yalnız yakındakiler duyulsun</label>
+          </div>
+          <div role="tabpanel" id="bolum-mikrofon" aria-labelledby="tab-mikrofon" hidden>
+            <div id="mic-mode" class="choices" role="radiogroup" aria-label="Mikrofon ne zaman açık">
+              <label><input type="radio" name="mic-mode" value="kapali" /><span>Kapalı</span></label>
+              <label><input type="radio" name="mic-mode" value="bas" /><span>Bas konuş</span></label>
+              <label><input type="radio" name="mic-mode" value="acik" /><span>Otomatik</span></label>
+            </div>
+            <p class="hint" id="mic-hint"></p>
+            <div class="bind" id="talk-row"><span>Konuşma tuşu</span><button type="button" data-bind="konus"></button></div>
+            <div id="mic-setup" hidden>
+              <label for="mic-device">Mikrofon</label>
+              <select id="mic-device"></select>
+              <div id="mic-level" role="img" aria-label="Mikrofon düzeyi"><i></i><b id="mic-limit"></b></div>
+              <label for="mic-gain">Mikrofonun sesi <output id="mic-gain-value"></output></label>
+              <input id="mic-gain" type="range" min="0.2" max="2" step="0.05" />
+              <div id="sense-row">
+                <label for="mic-sense">Duyarlık <output id="mic-sense-value"></output></label>
+                <input id="mic-sense" type="range" min="0" max="1" step="0.05" />
+              </div>
+              <label for="mic-loud">Başhekim’in duyduğu sınır <output id="mic-loud-value"></output></label>
+              <input id="mic-loud" type="range" min="3" max="15" step="1" />
+              <div id="strain-test" role="img" aria-label="Sesinin yüksekliği"><i></i><b></b></div>
+              <p class="hint">Çizgiyi geçen sese Başhekim gelir. Alçak sesle konuşurken çubuk çizginin solunda kalmalı.</p>
+              <label class="check"><input id="mic-monitor" type="checkbox" /> Kendi sesimi duyayım (deneme)</label>
+            </div>
+          </div>
+          <div role="tabpanel" id="bolum-goruntu" aria-labelledby="tab-goruntu" hidden>
+            <label class="check"><input id="show-fps" type="checkbox" /> Saniyedeki kareyi göster (FPS)</label>
+            <label for="quality">Görüntü kalitesi</label>
+            <select id="quality"></select>
+            <label for="brightness">Parlaklık <output id="brightness-value"></output></label>
+            <input id="brightness" type="range" min="0.6" max="2" step="0.05" />
+            <p class="hint">Fener kapalıyken bile duvarları seçebilmelisin.</p>
+            <label for="fov">Görüş açısı <output id="fov-value"></output></label>
+            <input id="fov" type="range" min="60" max="100" step="1" />
+            <label for="frame-limit">Kare sınırı</label>
+            <select id="frame-limit">
+              <option value="0">Ekranın hızı</option>
+              <option value="120">120 FPS</option>
+              <option value="60">60 FPS</option>
+              <option value="30">30 FPS (az ısınır)</option>
+            </select>
+            <label class="check" id="fullscreen-row"><input id="fullscreen" type="checkbox" /> Tam ekran</label>
+            <label class="check"><input id="effects" type="checkbox" /> Korkunca ekran dalgalansın</label>
+          </div>
+          <div role="tabpanel" id="bolum-oyun" aria-labelledby="tab-oyun" hidden>
+            <label for="language">Dil</label>
+            <select id="language" class="language"></select>
+            <label for="sensitivity">Fare hızı <output id="sensitivity-value"></output></label>
+            <input id="sensitivity" type="range" min="0.2" max="3" step="0.05" />
+            <label class="check"><input id="invert-y" type="checkbox" /> Fareyi yukarı aşağı ters çevir</label>
+            <label class="check"><input id="crouch-hold" type="checkbox" /> Yalnız tuşa basılıyken çömel</label>
+            <label class="check"><input id="sprint-toggle" type="checkbox" /> Koşma tuşuna bir kez basmak yetsin</label>
+            <label class="check"><input id="head-bob" type="checkbox" /> Yürürken kamera sallansın</label>
+            <label for="hud-scale">Oyun içi yazıların boyu <output id="hud-scale-value"></output></label>
+            <input id="hud-scale" type="range" min="0.8" max="1.6" step="0.1" />
+            <label class="check" id="discord-row" hidden><input id="discord" type="checkbox" /> Oynadığım Discord’da görünsün</label>
+            <button id="reset-settings" class="small" type="button">Bütün ayarları sıfırla</button>
+          </div>
+          <div role="tabpanel" id="bolum-tuslar" aria-labelledby="tab-tuslar" hidden>
+            <p class="hint">Değiştirmek için tuşa tıkla, sonra yenisine bas. Farenin sağ, orta ve yan tuşları da olur.</p>
+            <div id="key-list"></div>
+            <button id="reset-keys" class="small" type="button">Tuşları sıfırla</button>
+          </div>
+        </div>
+
+        <div data-panel="keys" data-title="Nasıl oynanır" hidden>
+          <p>Her maç hikâyeyle başlar: evden çıkıp arabaya binersin, ilk oturan sürer. Açılışı geçmek için Enter’a basılır; birlikte oynarken çoğunluk basmalı.</p>
+          <ol class="steps">
+            <li>Zemin katta kat anahtarını bul, 1. kata çık.</li>
+            <li>Bodrum anahtarını ve üç sigortayı topla, jeneratörü çalıştır.</li>
+            <li>Doğu kanadında üç röntgen filmini bul, ışıklı panoda şifreyi oku, başhekimin kasasını aç.</li>
+            <li>Batı pavyonunda ve üst katlarda dört hasta künyesini topla, morgdaki panoya as.</li>
+            <li>Demir makasıyla girişteki zinciri kes, bahçeden arabaya koş.</li>
+          </ol>
+          <p>Zil çalınca Başhekim turdadır. Işığını, koşunu ve konuşmanı fark eder; dolaplar ve yatak altları seni saklar.</p>
+          <dl>
+            <div><dt data-key="ileri sol geri sag">W A S D</dt><dd>Yürü</dd></div>
+            <div><dt data-key="kos">Shift</dt><dd>Koş</dd></div>
+            <div><dt data-key="comel">C</dt><dd>Çömel, kalk</dd></div>
+            <div><dt data-key="fener">F</dt><dd>Fener</dd></div>
+            <div><dt data-key="pil">R</dt><dd>Pil değiştir</dd></div>
+            <div><dt data-key="ilac">Q</dt><dd>İlaç iç</dd></div>
+            <div><dt data-key="etkiles">E</dt><dd>Aç, al, saklan</dd></div>
+            <div><dt><span data-key="etkiles">E</span> (basılı)</dt><dd>Çalıştır, kaldır</dd></div>
+            <div><dt><span data-key="konus">V</span> (basılı)</dt><dd>Konuş</dd></div>
+            <div><dt>Esc</dt><dd>Duraklat</dd></div>
+          </dl>
+        </div>
+
+        <div data-panel="exit" data-title="Oyundan çık" hidden>
+          <p>Hastane seni bekler. Ayarların saklanır.</p>
+          <div class="actions">
+            <button id="exit" class="primary" type="button">Çık</button>
+            <button id="stay" type="button">Vazgeç</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

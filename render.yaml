@@ -1,0 +1,13 @@
+# Render: tek servis hem oyunu sunar hem odaları çalıştırır.
+services:
+  - type: web
+    name: son-vizit
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /saglik
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
