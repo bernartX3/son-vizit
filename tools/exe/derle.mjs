@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -83,7 +84,9 @@ function deliver() {
 }
 
 function cargo([command, ...args], output) {
-  return execFileSync('cargo', [`+stable-${TARGET}`, command, '--locked', ...args], { cwd: program, stdio: ['ignore', output, 'inherit'], encoding: 'utf8', maxBuffer: 1 << 26 });
+  // Rust kaynak yollarını exe'ye gömer; derleyenin kullanıcı adı dağıtılan dosyada görünmesin.
+  const env = { ...process.env, CARGO_ENCODED_RUSTFLAGS: `--remap-path-prefix=${homedir()}=~` };
+  return execFileSync('cargo', [`+stable-${TARGET}`, command, '--locked', ...args], { cwd: program, env, stdio: ['ignore', output, 'inherit'], encoding: 'utf8', maxBuffer: 1 << 26 });
 }
 
 /** Microsoft'un yükleyicisi, Rust kütüphanesinin içinde gelir. */

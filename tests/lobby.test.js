@@ -12,7 +12,7 @@ let server;
 let sockets = [];
 
 before(async () => {
-  server = await startServer({ port: 0, level: buildMini(), intro: false, seatKept: { lobby: 150, playing: 400 } });
+  server = await startServer({ port: 0, level: buildMini(), intro: false, seatKept: { lobby: 150, playing: 1200 } });
 });
 after(() => server.close());
 afterEach(async () => {
@@ -35,6 +35,12 @@ async function player() {
   p.ask = (event, data = {}) => socket.timeout(2000).emitWithAck(event, data);
   await once(socket, 'connect');
   return p;
+}
+
+/** Sabit süre yerine olayı bekler; meşgul bilgisayarda da aynı sonucu verir. */
+async function until(happened) {
+  for (const end = Date.now() + 5000; !happened() && Date.now() < end;) await sleep(10);
+  assert.ok(happened(), String(happened));
 }
 
 async function party(count) {
@@ -97,11 +103,9 @@ test('yalnız oda sahibi ve herkes hazırken başlatır; hareket herkese ulaşı
 test('kopan oyuncu yerine döner, dönmezse maçtan düşer', async () => {
   const [host, guest] = await party(2);
   await host.ask(EVENT.START);
-  await sleep(100);
+  await until(() => host.snaps.length > 0);
   guest.socket.disconnect();
-  await sleep(100);
-  assert.equal(host.lobby.members[1].away, true);
-  assert.equal(host.snaps.at(-1).p[0][8] & 16, 16);
+  await until(() => host.lobby.members[1].away && host.snaps.at(-1).p[0][8] & 16);
 
   const back = await player();
   const { code, token, you } = guest.seat;
@@ -109,13 +113,10 @@ test('kopan oyuncu yerine döner, dönmezse maçtan düşer', async () => {
   const seat = await back.ask(EVENT.RESUME, { code, token });
   assert.equal(seat.you, you);
   assert.equal(seat.match.state.players.length, 2);
-  await sleep(120);
-  assert.ok(back.snaps.length > 0);
-  assert.equal(host.lobby.members[1].away, false);
+  await until(() => back.snaps.length > 0 && !host.lobby.members[1].away);
 
   back.socket.disconnect();
-  await sleep(600);
-  assert.equal(host.lobby.members.length, 1);
+  await until(() => host.lobby.members.length === 1);
   assert.ok(host.game.some(([type, data]) => type === 'left' && data.id === you));
 });
 

@@ -4,7 +4,11 @@
 
 Tarayıcıda oynanan, 1-4 kişilik korku oyunu. Karaçam Asabiye Hastanesi'nde gece nöbetindesiniz; Başhekim yıllardır ölü ama vizitini hâlâ yapıyor. Oyun motoru yok: Vanilla JS, Three.js, Socket.io, Howler + Web Audio.
 
-## Çalıştırma
+## Oynamak
+
+Windows 10 ve 11 için hazır program: [SonVizit.exe](https://github.com/bernartX3/son-vizit/releases/latest). İndirip çift tıklayın; oyun kendini kurar ve açılır. Arkadaşlarınızla oynarken herkeste aynı sürüm olsun. Program imzasızdır; Windows uyarırsa **Ek bilgi**, **Yine de çalıştır** seçilir.
+
+## Koddan çalıştırma
 
 Node 22.12 veya üstü gerekir.
 

@@ -6,7 +6,11 @@ A co-op horror game for 1 to 4 players that runs in the browser. You are on nigh
 
 The game itself is available in 15 languages. Code comments and internal docs are in Turkish.
 
-## Run it
+## Play
+
+Ready-made program for Windows 10 and 11: [SonVizit.exe](https://github.com/bernartX3/son-vizit/releases/latest). Download it and double-click. Everyone in a room needs the same version. The program is not signed; if Windows warns you, choose **More info**, **Run anyway**.
+
+## Run from source
 
 Requires Node 22.12 or newer.
 
